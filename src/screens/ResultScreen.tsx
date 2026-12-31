@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Attempt, Exam, ScoreResult } from "../types";
 import { formatScore, formatTime } from "../lib/scoring";
+import { MathText } from "../components/MathText";
 
 interface ResultScreenProps {
   exam: Exam;
@@ -15,6 +16,16 @@ type Filter = "all" | "correct" | "wrong" | "unattempted";
 
 export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewPaper }: ResultScreenProps) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+
+  function toggleExpand(questionId: string) {
+    setExpandedIds((previous) => {
+      const next = new Set(previous);
+      if (next.has(questionId)) next.delete(questionId);
+      else next.add(questionId);
+      return next;
+    });
+  }
   const filtered = score.questions.filter((item) => {
     if (filter === "correct") return item.correct;
     if (filter === "wrong") return item.answered && !item.correct;
@@ -298,8 +309,33 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
               const avgOverall =
                 score.questions.length > 0 ? score.timeTakenSec / score.questions.length : 0;
               const isSlowWrong = item.answered && !item.correct && qTimeSec > avgOverall;
+              const isExpanded = expandedIds.has(item.question.id);
+              const qImages =
+                item.question.imageDataUrls && item.question.imageDataUrls.length > 0
+                  ? item.question.imageDataUrls
+                  : item.question.imageDataUrl
+                    ? [item.question.imageDataUrl]
+                    : [];
+              const correctSet = new Set(
+                item.question.correctAnswer
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean),
+              );
+              const selectedSet = new Set(
+                item.question.type === "multi_mcq"
+                  ? item.response?.selectedOptionIds ?? []
+                  : item.response?.selectedOptionId
+                    ? [item.response.selectedOptionId]
+                    : [],
+              );
               return (
-                <article className={`result-question ${item.correct ? "is-correct" : item.answered ? "is-wrong" : "is-skipped"}`} key={item.question.id}>
+                <article
+                  className={`result-question ${item.correct ? "is-correct" : item.answered ? "is-wrong" : "is-skipped"}`}
+                  key={item.question.id}
+                  onClick={() => toggleExpand(item.question.id)}
+                  style={{ cursor: "pointer" }}
+                >
                   <div className="result-question-head">
                     <div>
                       <strong>Question {item.question.number}</strong>
@@ -321,9 +357,14 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
                         </span>
                       )}
                     </div>
-                    <span className={`result-badge ${item.correct ? "good" : item.answered ? "bad" : "neutral"}`}>
-                      {item.correct ? `+${formatScore(item.earned)}` : item.answered ? formatScore(item.earned) : "Not attempted"}
-                    </span>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span className={`result-badge ${item.correct ? "good" : item.answered ? "bad" : "neutral"}`}>
+                        {item.correct ? `+${formatScore(item.earned)}` : item.answered ? formatScore(item.earned) : "Not attempted"}
+                      </span>
+                      <span className="muted small" aria-hidden="true">
+                        {isExpanded ? "▲" : "▼"}
+                      </span>
+                    </div>
                   </div>
                   <div className="result-question-body">
                     <div>
@@ -331,7 +372,9 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
                       <div className="answer-pill">
                         {item.question.type === "mcq"
                           ? item.response?.selectedOptionId || "—"
-                          : item.response?.numericalAnswer || "—"}
+                          : item.question.type === "multi_mcq"
+                            ? (item.response?.selectedOptionIds?.join(", ") || "—")
+                            : item.response?.numericalAnswer || "—"}
                       </div>
                     </div>
                     <div>
@@ -341,9 +384,100 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
                       </div>
                     </div>
                     <div className="result-question-text muted">
-                      {item.question.stem || (item.question.imageDataUrl ? "Source-image question" : "No text")}
+                      {isExpanded ? (
+                        <span className="small">Click to collapse</span>
+                      ) : item.question.stem ? (
+                        <MathText text={item.question.stem.slice(0, 140) + (item.question.stem.length > 140 ? "…" : "")} />
+                      ) : item.question.imageDataUrl ? (
+                        "Source-image question (click to expand)"
+                      ) : (
+                        "No text"
+                      )}
                     </div>
                   </div>
+
+                  {isExpanded && (
+                    <div
+                      onClick={(event) => event.stopPropagation()}
+                      style={{
+                        marginTop: 12,
+                        paddingTop: 12,
+                        borderTop: "1px solid #e5e7eb",
+                        cursor: "default",
+                      }}
+                    >
+                      <div className="question-stem" style={{ marginBottom: 12 }}>
+                        <MathText text={item.question.stem || "Question text is not available."} />
+                      </div>
+                      {qImages.length > 0 && (
+                        <div className="question-image-wrap" style={{ marginBottom: 12 }}>
+                          {qImages.map((src, idx) => (
+                            <img
+                              key={idx}
+                              className="question-image"
+                              src={src}
+                              alt={`Question ${item.question.number} figure ${idx + 1}`}
+                            />
+                          ))}
+                        </div>
+                      )}
+                      {(item.question.type === "mcq" || item.question.type === "multi_mcq") &&
+                        item.question.options.length > 0 && (
+                          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                            {item.question.options.map((opt) => {
+                              const isRight = correctSet.has(opt.id);
+                              const isPicked = selectedSet.has(opt.id);
+                              const borderColor = isRight
+                                ? "#16a34a"
+                                : isPicked
+                                  ? "#dc2626"
+                                  : "#e5e7eb";
+                              const bg = isRight
+                                ? "#f0fdf4"
+                                : isPicked
+                                  ? "#fef2f2"
+                                  : "#ffffff";
+                              return (
+                                <div
+                                  key={opt.id}
+                                  style={{
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: 10,
+                                    padding: "10px 12px",
+                                    borderRadius: 8,
+                                    border: `1.5px solid ${borderColor}`,
+                                    background: bg,
+                                  }}
+                                >
+                                  <strong style={{ minWidth: 20 }}>{opt.id}.</strong>
+                                  <div style={{ flex: 1 }}>
+                                    {opt.text && <MathText text={opt.text} />}
+                                    {opt.imageDataUrl && (
+                                      <img
+                                        src={opt.imageDataUrl}
+                                        alt={`Option ${opt.id}`}
+                                        style={{ display: "block", maxWidth: "100%", maxHeight: 160, marginTop: opt.text ? 6 : 0 }}
+                                      />
+                                    )}
+                                  </div>
+                                  {isRight && (
+                                    <span style={{ fontSize: 12, fontWeight: 700, color: "#15803d" }}>
+                                      Correct
+                                    </span>
+                                  )}
+                                  {!isRight && isPicked && (
+                                    <span style={{ fontSize: 12, fontWeight: 700, color: "#b91c1c" }}>
+                                      Your choice
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                    </div>
+                  )}
                 </article>
               );
             })}
