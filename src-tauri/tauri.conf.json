@@ -27,6 +27,7 @@
   },
   "bundle": {
     "active": true,
+    "createUpdaterArtifacts": true,
     "targets": ["nsis"],
     "icon": [
       "icons/32x32.png",
@@ -35,5 +36,13 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ]
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDFEOURCOTA5MTczNjk4QUUKUldTdW1EWVhDYm1kSFozNTF3TDNPcXJxR2c1MzlnNFF4TXBFKy9oWlc3R293N1AyeW5tNTZ6R0oK",
+      "endpoints": [
+        "https://github.com/RohithRogers/JEE_Exam_Sim/releases/latest/download/latest.json"
+      ]
+    }
   }
 }

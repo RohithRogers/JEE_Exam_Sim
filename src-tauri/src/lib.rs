@@ -85,6 +85,7 @@ fn delete_data_file(app: tauri::AppHandle, name: String) -> Result<(), String> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_http::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             data_dir,
             read_data_file,
