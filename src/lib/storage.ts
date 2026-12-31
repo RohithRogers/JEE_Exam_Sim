@@ -74,18 +74,7 @@ export async function loadSettings(): Promise<AppSettings> {
   if (!stored) return { ...DEFAULT_SETTINGS };
   try {
     const parsed = JSON.parse(stored) as Partial<AppSettings>;
-    if (parsed.aiAutoExtract === undefined) parsed.aiAutoExtract = DEFAULT_SETTINGS.aiAutoExtract;
-    // Migrate the old unused default to the Hugging Face router. Existing custom
-    // providers and keys are left untouched.
-    if (
-      parsed.aiBaseUrl === "https://api.openai.com/v1" &&
-      parsed.aiModel === "gpt-4o-mini" &&
-      !parsed.aiApiKey
-    ) {
-      parsed.aiBaseUrl = DEFAULT_SETTINGS.aiBaseUrl;
-      parsed.aiModel = DEFAULT_SETTINGS.aiModel;
-    }
-    return { ...DEFAULT_SETTINGS, ...parsed };
+    return { ...DEFAULT_SETTINGS, candidateName: parsed.candidateName ?? DEFAULT_SETTINGS.candidateName };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }

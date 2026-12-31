@@ -76,10 +76,6 @@ export interface Attempt {
 
 export interface AppSettings {
   candidateName: string;
-  aiBaseUrl: string;
-  aiApiKey: string;
-  aiModel: string;
-  aiAutoExtract: boolean;
 }
 
 export interface QuestionScore {
@@ -125,10 +121,6 @@ export interface ScoreResult {
 
 export const DEFAULT_SETTINGS: AppSettings = {
   candidateName: "",
-  aiBaseUrl: "https://router.huggingface.co/v1",
-  aiApiKey: "",
-  aiModel: "Qwen/Qwen3-VL-8B-Instruct",
-  aiAutoExtract: true,
 };
 
 export const DEFAULT_MARKS = 4;

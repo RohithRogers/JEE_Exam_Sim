@@ -88,6 +88,9 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
             </p>
           </div>
           <div className="result-actions">
+            <button className="btn btn-ghost" onClick={() => window.print()}>
+              Save as PDF
+            </button>
             <button className="btn btn-ghost" onClick={exportCsv}>
               Export CSV
             </button>
@@ -291,12 +294,32 @@ export function ResultScreen({ exam, attempt, score, onHome, onRetake, onReviewP
           <div className="review-result-list">
             {filtered.map((item) => {
               const section = exam.sections.find((entry) => entry.id === item.question.sectionId);
+              const qTimeSec = item.response?.timeSpentSec ?? 0;
+              const avgOverall =
+                score.questions.length > 0 ? score.timeTakenSec / score.questions.length : 0;
+              const isSlowWrong = item.answered && !item.correct && qTimeSec > avgOverall;
               return (
                 <article className={`result-question ${item.correct ? "is-correct" : item.answered ? "is-wrong" : "is-skipped"}`} key={item.question.id}>
                   <div className="result-question-head">
                     <div>
                       <strong>Question {item.question.number}</strong>
                       <span className="muted small"> · {section?.name ?? "General"}</span>
+                      <span className="muted small"> · {qTimeSec}s</span>
+                      {isSlowWrong && (
+                        <span
+                          style={{
+                            marginLeft: 8,
+                            fontSize: 11,
+                            fontWeight: 700,
+                            padding: "2px 6px",
+                            borderRadius: 999,
+                            background: "#fef3c7",
+                            color: "#92400e",
+                          }}
+                        >
+                          Slow &amp; wrong
+                        </span>
+                      )}
                     </div>
                     <span className={`result-badge ${item.correct ? "good" : item.answered ? "bad" : "neutral"}`}>
                       {item.correct ? `+${formatScore(item.earned)}` : item.answered ? formatScore(item.earned) : "Not attempted"}

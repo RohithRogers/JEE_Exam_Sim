@@ -31,6 +31,8 @@ interface ZipQuestion {
   question: string;
   images?: string[];
   options?: ZipOption[];
+  marks?: number | null;
+  negative_marks?: number | null;
 }
 
 interface ZipWarning {
@@ -260,6 +262,8 @@ export async function parseQuestionZip(
     }));
 
     const answer = answerMap.get(q.question_number);
+    const qMarks = q.marks != null ? q.marks : marks;
+    const qNegative = q.negative_marks != null ? Math.abs(q.negative_marks) : negativeMarks;
     return {
       id: `q-${q.question_number}`,
       number: q.question_number,
@@ -271,8 +275,8 @@ export async function parseQuestionZip(
       imageDataUrl: imageDataUrls[0],
       imageDataUrls,
       renderMode: "text",
-      marks,
-      negativeMarks,
+      marks: qMarks,
+      negativeMarks: qNegative,
     };
   });
 

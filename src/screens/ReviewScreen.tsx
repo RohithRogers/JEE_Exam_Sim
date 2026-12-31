@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import type { AppSettings, Exam, Option, Question } from "../types";
 import { DEFAULT_MARKS, DEFAULT_NEGATIVE } from "../types";
-import { aiExtractQuestion } from "../lib/ai";
 
 interface ReviewScreenProps {
   exam: Exam;
@@ -16,12 +15,10 @@ function cloneExam(exam: Exam): Exam {
   return JSON.parse(JSON.stringify(exam)) as Exam;
 }
 
-export function ReviewScreen({ exam, settings, onSave, onStart, onCancel, onSettings }: ReviewScreenProps) {
+export function ReviewScreen({ exam, onSave, onStart, onCancel, onSettings }: ReviewScreenProps) {
   const [draft, setDraft] = useState<Exam>(() => cloneExam(exam));
   const [selectedId, setSelectedId] = useState<string>(() => exam.questions[0]?.id ?? "");
   const [filterSection, setFilterSection] = useState("all");
-  const [busyAi, setBusyAi] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
   const selected = draft.questions.find((question) => question.id === selectedId) ?? draft.questions[0];
@@ -96,22 +93,6 @@ export function ReviewScreen({ exam, settings, onSave, onStart, onCancel, onSett
       questions: previous.questions.filter((question) => question.id !== questionId),
     }));
     setSelectedId(draft.questions.find((question) => question.id !== questionId)?.id ?? "");
-  }
-
-  async function runAi() {
-    if (!selected) return;
-    setBusyAi(true);
-    setError("");
-    setMessage("");
-    try {
-      const patch = await aiExtractQuestion(selected.imageDataUrl ?? "", settings, selected);
-      if (patch.stem) updateQuestion(selected.id, patch);
-      setMessage("AI suggestions applied. Check the text and answer before saving.");
-    } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "AI extraction failed.");
-    } finally {
-      setBusyAi(false);
-    }
   }
 
   function save(): Exam {
@@ -273,18 +254,12 @@ export function ReviewScreen({ exam, settings, onSave, onStart, onCancel, onSett
                   </span>
                 </div>
                 <div className="editor-actions">
-                  {selected.imageDataUrl && (
-                    <button className="btn btn-ghost" onClick={runAi} disabled={busyAi}>
-                      {busyAi ? "Asking AI…" : "AI assist"}
-                    </button>
-                  )}
                   <button className="btn btn-danger-ghost" onClick={() => deleteQuestion(selected.id)}>
                     Delete
                   </button>
                 </div>
               </div>
 
-              {message && <div className="alert alert-success">{message}</div>}
               {error && <div className="alert alert-error">{error}</div>}
 
               <div className="meta-grid">

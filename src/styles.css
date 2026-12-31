@@ -1872,3 +1872,27 @@ h3 {
     grid-column: 1 / -1;
   }
 }
+
+@media print {
+  .app-header .header-actions,
+  .result-actions,
+  .filter-pills,
+  .btn {
+    display: none !important;
+  }
+  .app-shell,
+  .page-shell,
+  .page-main {
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+  .panel,
+  .result-question,
+  .table-wrap {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+  }
+}

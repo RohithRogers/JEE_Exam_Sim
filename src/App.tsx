@@ -19,11 +19,15 @@ import { ReviewScreen } from "./screens/ReviewScreen";
 import { ExamScreen } from "./screens/ExamScreen";
 import { ResultScreen } from "./screens/ResultScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
+import { InstructionsScreen } from "./screens/InstructionsScreen";
+import { AnalyticsScreen } from "./screens/AnalyticsScreen";
 import "./styles.css";
 
 type Screen =
   | { name: "home" }
   | { name: "import" }
+  | { name: "instructions"; exam: Exam }
+  | { name: "analytics" }
   | { name: "review"; exam: Exam }
   | { name: "exam"; exam: Exam; attempt: Attempt }
   | { name: "result"; exam: Exam; attempt: Attempt; score: ScoreResult }
@@ -171,8 +175,33 @@ export default function App() {
         onSettings={() => setScreen({ name: "settings" })}
         onImported={(exam) => {
           void handleSaveExam(exam);
-          void handleStartExam(exam);
+          setScreen({ name: "instructions", exam });
         }}
+      />
+    );
+  }
+
+  if (screen.name === "instructions") {
+    return (
+      <InstructionsScreen
+        exam={screen.exam}
+        onCancel={() => setScreen({ name: "home" })}
+        onStart={(durationSec) => {
+          const updated: Exam = { ...screen.exam, durationSec };
+          void handleSaveExam(updated);
+          void handleStartExam(updated);
+        }}
+      />
+    );
+  }
+
+  if (screen.name === "analytics") {
+    return (
+      <AnalyticsScreen
+        exams={exams}
+        attempts={attempts}
+        onBack={() => setScreen({ name: "home" })}
+        onOpenResult={(attempt, exam) => handleResult(attempt, exam)}
       />
     );
   }
@@ -213,7 +242,7 @@ export default function App() {
         attempt={screen.attempt}
         score={screen.score}
         onHome={() => setScreen({ name: "home" })}
-        onRetake={() => void handleStartExam(screen.exam)}
+        onRetake={() => setScreen({ name: "instructions", exam: screen.exam })}
         onReviewPaper={() => setScreen({ name: "review", exam: screen.exam })}
       />
     );
@@ -235,8 +264,9 @@ export default function App() {
       attempts={attempts}
       settings={settings}
       onImport={() => setScreen({ name: "import" })}
+      onAnalytics={() => setScreen({ name: "analytics" })}
       onSettings={() => setScreen({ name: "settings" })}
-      onStart={(exam) => void handleStartExam(exam)}
+      onStart={(exam) => setScreen({ name: "instructions", exam })}
       onResume={handleResume}
       onReview={(exam) => setScreen({ name: "review", exam })}
       onResult={handleResult}
