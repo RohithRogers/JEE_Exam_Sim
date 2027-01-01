@@ -515,6 +515,12 @@ h3 {
   border-color: rgba(255, 255, 255, 0.16);
 }
 
+.home-shell .app-header .btn-ghost {
+  background: #ffffff;
+  color: var(--navy);
+  border-color: var(--border);
+}
+
 .btn-danger-ghost {
   background: transparent;
   color: var(--red);
