@@ -6,6 +6,7 @@ interface HomeScreenProps {
   attempts: Attempt[];
   settings: AppSettings;
   onImport: () => void;
+  onOnlinePapers: () => void;
   onAnalytics: () => void;
   onStart: (exam: Exam) => void;
   onResume: (attempt: Attempt, exam: Exam) => void;
@@ -38,6 +39,7 @@ export function HomeScreen({
   attempts,
   settings,
   onImport,
+  onOnlinePapers,
   onAnalytics,
   onStart,
   onResume,
@@ -63,6 +65,9 @@ export function HomeScreen({
         </div>
         <div className="header-actions">
           <span className="candidate-chip">{settings.candidateName || "Personal use"}</span>
+          <button className="btn btn-ghost" onClick={onOnlinePapers}>
+            Online Papers
+          </button>
           <button className="btn btn-ghost" onClick={onAnalytics}>
             Analytics
           </button>

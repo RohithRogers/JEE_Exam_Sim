@@ -21,11 +21,13 @@ import { ResultScreen } from "./screens/ResultScreen";
 import { SettingsScreen } from "./screens/SettingsScreen";
 import { InstructionsScreen } from "./screens/InstructionsScreen";
 import { AnalyticsScreen } from "./screens/AnalyticsScreen";
+import { OnlinePapersScreen } from "./screens/OnlinePapersScreen";
 import "./styles.css";
 
 type Screen =
   | { name: "home" }
   | { name: "import" }
+  | { name: "online" }
   | { name: "instructions"; exam: Exam }
   | { name: "analytics" }
   | { name: "review"; exam: Exam }
@@ -181,6 +183,18 @@ export default function App() {
     );
   }
 
+  if (screen.name === "online") {
+    return (
+      <OnlinePapersScreen
+        onBack={() => setScreen({ name: "home" })}
+        onDownloaded={(exam) => {
+          void handleSaveExam(exam);
+          setScreen({ name: "instructions", exam });
+        }}
+      />
+    );
+  }
+
   if (screen.name === "instructions") {
     return (
       <InstructionsScreen
@@ -264,6 +278,7 @@ export default function App() {
       attempts={attempts}
       settings={settings}
       onImport={() => setScreen({ name: "import" })}
+      onOnlinePapers={() => setScreen({ name: "online" })}
       onAnalytics={() => setScreen({ name: "analytics" })}
       onSettings={() => setScreen({ name: "settings" })}
       onStart={(exam) => setScreen({ name: "instructions", exam })}

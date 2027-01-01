@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0",
+  "papers": [
+    {
+      "id": "MAINS-2026",
+      "title": "JEE Main 2026 April 4 Shift 1",
+      "description": "This is a sample paper for JEE Main 2026 April Shift 1. It contains 75 questions and has a duration of 180 minutes.",
+      "url": "https://github.com/RohithRogers/JEE_Exam_Sim/papers/JEE-Main-2026-04-Apr-Shift-1-v3.zip",
+      "questions": 75,
+      "duration_minutes": 180
+    },
+    {
+      "id": "MAINS-2026",
+      "title": "JEE Main 2026 April 2 Shift 1",
+      "description": "This is a sample paper for JEE Main 2026 April Shift 1. It contains 75 questions and has a duration of 180 minutes.",
+      "url": "https://github.com/RohithRogers/JEE_Exam_Sim/papers/JEE-MAIN-2026-APR-02-S1.zip",
+      "questions": 75,
+      "duration_minutes": 180
+    }
+  ]
+}
